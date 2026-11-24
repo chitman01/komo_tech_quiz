@@ -1,34 +1,47 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { setCurrentUserId } from './api/client';
+import { getInitData, setCurrentUserId } from './api/client';
 import { Layout } from './components/Layout';
+import { ToastProvider } from './components/Toast';
 import { DeferralFormPage } from './pages/DeferralFormPage';
 import { EquipmentPage } from './pages/EquipmentPage';
 import { RequestsPage } from './pages/RequestsPage';
 import type { AppUser } from './types';
 
-const USERS: AppUser[] = [
-  { id: 1, username: 'somchai.t', fullName: 'Somchai Thongdee',   roleId: 1, isActive: true, role: { id: 1, code: 'requester',          nameTh: 'ผู้ยื่นคำขอ' } },
-  { id: 2, username: 'nattaya.p', fullName: 'Nattaya Pornsawan',  roleId: 1, isActive: true, role: { id: 1, code: 'requester',          nameTh: 'ผู้ยื่นคำขอ' } },
-  { id: 3, username: 'wichai.k',  fullName: 'Wichai Kaewsri',     roleId: 2, isActive: true, role: { id: 2, code: 'supervisor',         nameTh: 'หัวหน้างาน' } },
-  { id: 4, username: 'pensri.m',  fullName: 'Pensri Maneerat',    roleId: 2, isActive: true, role: { id: 2, code: 'supervisor',         nameTh: 'หัวหน้างาน' } },
-  { id: 5, username: 'anan.s',    fullName: 'Anan Siriwat',       roleId: 3, isActive: true, role: { id: 3, code: 'department_manager', nameTh: 'ผู้จัดการฝ่าย' } },
-];
-
 export default function App() {
+  const [users, setUsers] = useState<AppUser[]>([]);
   const [userId, setUserId] = useState(1);
-  const currentUser = USERS.find((u) => u.id === userId) ?? null;
+  const [initLoading, setInitLoading] = useState(true);
+
+  useEffect(() => {
+    getInitData()
+      .then((data) => {
+        setUsers(data.user);
+        if (data.user.length > 0) {
+          setUserId(data.user[0].id);
+          setCurrentUserId(data.user[0].id);
+        }
+      })
+      .finally(() => setInitLoading(false));
+  }, []);
+
+  const currentUser = users.find((u) => u.id === userId) ?? null;
 
   function handleUserChange(id: number) {
     setCurrentUserId(id);
     setUserId(id);
   }
 
+  if (initLoading) {
+    return <div className="app-loading">กำลังโหลด...</div>;
+  }
+
   return (
+    <ToastProvider>
     <BrowserRouter>
       <Routes>
-        <Route element={<Layout userId={userId} onUserChange={handleUserChange} />}>
+        <Route element={<Layout users={users} userId={userId} onUserChange={handleUserChange} />}>
           <Route index element={<EquipmentPage />} />
           <Route path="request/new" element={<DeferralFormPage />} />
           <Route path="requests" element={<RequestsPage currentUser={currentUser} />} />
@@ -36,5 +49,6 @@ export default function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </ToastProvider>
   );
 }

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { approveRequest, createRequest, getEquipment, getRequests, rejectRequest } from '../api/client';
 import { CriticalityBadge } from '../components/CriticalityBadge';
 import { StatusBadge } from '../components/StatusBadge';
+import { ApprovalStatusCode, UserRoleCode } from '../enums';
+import { useToast } from '../components/Toast';
 import type { AppUser, DeferralRequest, Equipment } from '../types';
 
 interface Props {
@@ -15,7 +17,7 @@ function formatDate(iso: string) {
 }
 
 const canReview = (roleCode?: string) =>
-  roleCode === 'supervisor' || roleCode === 'department_manager';
+  roleCode === UserRoleCode.Supervisor || roleCode === UserRoleCode.DepartmentManager;
 
 function tomorrowString() {
   const d = new Date();
@@ -28,6 +30,7 @@ export function RequestsPage({ currentUser }: Props) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [actionError, setActionError] = useState('');
+  const toast = useToast();
 
   // modal state
   const [showModal, setShowModal] = useState(false);
@@ -52,6 +55,7 @@ export function RequestsPage({ currentUser }: Props) {
     setActionError('');
     try {
       await approveRequest(id);
+      toast('อนุมัติคำขอเรียบร้อย');
       load();
     } catch (e) {
       setActionError((e as Error).message);
@@ -62,6 +66,7 @@ export function RequestsPage({ currentUser }: Props) {
     setActionError('');
     try {
       await rejectRequest(id);
+      toast('ปฏิเสธคำขอเรียบร้อย');
       load();
     } catch (e) {
       setActionError((e as Error).message);
@@ -94,6 +99,7 @@ export function RequestsPage({ currentUser }: Props) {
         requestedDate,
         reason,
       });
+      toast('ส่งคำขอเลื่อนกำหนดเรียบร้อย');
       closeModal();
       load();
     } catch (err) {
@@ -113,7 +119,7 @@ export function RequestsPage({ currentUser }: Props) {
     <div>
       <div className="page-header">
         <h1>รายการคำขอเลื่อนกำหนด</h1>
-        {currentUser?.role.code === 'requester' && (
+        {currentUser?.role.code === UserRoleCode.Requester && (
           <button className="btn" onClick={openModal}>+ สร้างคำขอ</button>
         )}
       </div>
@@ -197,11 +203,11 @@ export function RequestsPage({ currentUser }: Props) {
               {formError && <p className="form-error">{formError}</p>}
 
               <div className="form-actions">
-                <button type="submit" className="btn" disabled={submitting}>
-                  {submitting ? 'กำลังส่ง...' : 'ส่งคำขอ'}
-                </button>
                 <button type="button" className="btn btn-ghost" onClick={closeModal}>
                   ยกเลิก
+                </button>
+                <button type="submit" className="btn" disabled={submitting}>
+                  {submitting ? 'กำลังส่ง...' : 'ส่งคำขอ'}
                 </button>
               </div>
             </form>
@@ -224,7 +230,7 @@ export function RequestsPage({ currentUser }: Props) {
           </thead>
           <tbody>
             {requests.length === 0 && (
-              <tr>
+              <tr className="table-empty-row">
                 <td colSpan={canReview(currentUser?.role.code) ? 7 : 6} className="page-status">
                   ยังไม่พบรายการคำขอ
                 </td>
@@ -232,18 +238,18 @@ export function RequestsPage({ currentUser }: Props) {
             )}
             {requests.map((req) => (
                 <tr key={req.id}>
-                  <td>
+                  <td data-label="อุปกรณ์">
                     <code>{req.equipment.tagNo}</code>
                     <div className="text-sm">{req.equipment.name}</div>
                   </td>
-                  <td>{req.requester.fullName}</td>
-                  <td>{formatDate(req.originalDueDate)}</td>
-                  <td>{formatDate(req.requestedDate)}</td>
-                  <td className="reason-cell">{req.reason}</td>
-                  <td><StatusBadge value={req.approvalStatus.code} /></td>
+                  <td data-label="ผู้ยื่น">{req.requester.fullName}</td>
+                  <td data-label="กำหนดเดิม">{formatDate(req.originalDueDate)}</td>
+                  <td data-label="วันที่ขอเลื่อน">{formatDate(req.requestedDate)}</td>
+                  <td data-label="เหตุผล" className="reason-cell">{req.reason}</td>
+                  <td data-label="สถานะ"><StatusBadge value={req.approvalStatus.code} /></td>
                   {canReview(currentUser?.role.code) && (
-                    <td>
-                      {req.approvalStatus.code === 'pending' && (
+                    <td data-label="">
+                      {req.approvalStatus.code === ApprovalStatusCode.Pending && (
                         <div className="action-buttons">
                           <button
                             className="btn btn-sm btn-approve"

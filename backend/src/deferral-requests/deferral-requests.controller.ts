@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
-import type { AppUser } from '@prisma/client';
+import type { AppUserWithRole } from '../common/user-request.interface.js';
 import { z } from 'zod';
 import { CurrentUser } from '../common/current-user.decorator.js';
 import { DeferralRequestsService } from './deferral-requests.service.js';
@@ -24,7 +24,7 @@ export class DeferralRequestsController {
   @Post()
   create(
     @Body({ schema: createSchema }) body: z.infer<typeof createSchema>,
-    @CurrentUser() user: AppUser,
+    @CurrentUser() user: AppUserWithRole,
   ) {
     return this.service.create(user, body);
   }
@@ -33,7 +33,7 @@ export class DeferralRequestsController {
   @HttpCode(200)
   approve(
     @Param('id', { schema: idSchema }) id: number,
-    @CurrentUser() user: AppUser,
+    @CurrentUser() user: AppUserWithRole,
   ) {
     return this.service.approve(id, user);
   }
@@ -42,7 +42,7 @@ export class DeferralRequestsController {
   @HttpCode(200)
   reject(
     @Param('id', { schema: idSchema }) id: number,
-    @CurrentUser() user: AppUser,
+    @CurrentUser() user: AppUserWithRole,
   ) {
     return this.service.reject(id, user);
   }

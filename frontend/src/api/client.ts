@@ -1,4 +1,10 @@
-import type { CreateDeferralRequestDto, DeferralRequest, Equipment } from '../types';
+import type { AppUser, CreateDeferralRequestDto, DeferralRequest, Equipment, RefApprovalStatus, RefEquipmentStatus } from '../types';
+
+export interface InitData {
+  ref_approval_status: RefApprovalStatus[];
+  ref_equipment_status: RefEquipmentStatus[];
+  user: AppUser[];
+}
 
 let currentUserId = 1;
 
@@ -24,6 +30,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+export function getInitData(): Promise<InitData> {
+  return request<InitData>('/init-data');
+}
+
 export function getEquipment(): Promise<Equipment[]> {
   return request<Equipment[]>('/equipment');
 }
@@ -41,6 +51,20 @@ export function createRequest(dto: CreateDeferralRequestDto): Promise<DeferralRe
     method: 'POST',
     body: JSON.stringify(dto),
   });
+}
+
+export function updateEquipment(
+  id: number,
+  dto: Partial<{ name: string; location: string; nextDueDate: string; statusId: number }>,
+): Promise<Equipment> {
+  return request<Equipment>(`/equipment/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(dto),
+  });
+}
+
+export function deleteEquipment(id: number): Promise<void> {
+  return request<void>(`/equipment/${id}`, { method: 'DELETE' });
 }
 
 export function approveRequest(id: number): Promise<DeferralRequest> {

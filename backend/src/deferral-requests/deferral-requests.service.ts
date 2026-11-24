@@ -3,13 +3,16 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { AppUser } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { AppUserWithRole } from '../common/user-request.interface.js';
 import { checkApprovalPolicy } from './deferral-policy.js';
 
 const PENDING_ID  = 1;
 const APPROVED_ID = 2;
 const REJECTED_ID = 3;
+
+const EQ_STATUS_ACTIVE    = 1;
+const EQ_STATUS_DEFERRING = 3;
 
 const REQUEST_INCLUDE = {
   equipment: true,
@@ -30,7 +33,7 @@ export class DeferralRequestsService {
   }
 
   async create(
-    requester: AppUser,
+    requester: AppUserWithRole,
     dto: { equipmentId: number; requestedDate: string; reason: string },
   ) {
     if (requester.role.code !== 'requester') {
@@ -42,20 +45,29 @@ export class DeferralRequestsService {
     });
     if (!equipment) throw new NotFoundException(`Equipment ${dto.equipmentId} not found`);
 
-    return this.prisma.deferralRequest.create({
-      data: {
-        equipmentId: dto.equipmentId,
-        requesterId: requester.id,
-        requestedDate: new Date(dto.requestedDate),
-        originalDueDate: equipment.nextDueDate,
-        reason: dto.reason,
-        approvalStatusId: PENDING_ID,
-      },
-      include: REQUEST_INCLUDE,
+    return this.prisma.$transaction(async (tx) => {
+      const created = await tx.deferralRequest.create({
+        data: {
+          equipmentId: dto.equipmentId,
+          requesterId: requester.id,
+          requestedDate: new Date(dto.requestedDate),
+          originalDueDate: equipment.nextDueDate,
+          reason: dto.reason,
+          approvalStatusId: PENDING_ID,
+        },
+        include: REQUEST_INCLUDE,
+      });
+
+      await tx.equipment.update({
+        where: { id: dto.equipmentId },
+        data: { statusId: EQ_STATUS_DEFERRING },
+      });
+
+      return created;
     });
   }
 
-  async approve(id: number, reviewer: AppUser) {
+  async approve(id: number, reviewer: AppUserWithRole) {
     const req = await this.prisma.deferralRequest.findUnique({
       where: { id },
       include: { equipment: true },
@@ -102,7 +114,7 @@ export class DeferralRequestsService {
     });
   }
 
-  async reject(id: number, reviewer: AppUser) {
+  async reject(id: number, reviewer: AppUserWithRole) {
     if (reviewer.role.code !== 'supervisor' && reviewer.role.code !== 'department_manager') {
       throw new ForbiddenException('ต้องเป็น supervisor หรือ department_manager');
     }

@@ -1,37 +1,38 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { setCurrentUserId } from '../api/client';
-
-const USERS = [
-  { id: 1, label: 'Somchai Thongdee (requester)' },
-  { id: 2, label: 'Nattaya Pornsawan (requester)' },
-  { id: 3, label: 'Wichai Kaewsri (supervisor)' },
-  { id: 4, label: 'Pensri Maneerat (supervisor)' },
-  { id: 5, label: 'Anan Siriwat (dept. manager)' },
-];
+import type { AppUser } from '../types';
 
 interface Props {
+  users: AppUser[];
   userId: number;
   onUserChange: (id: number) => void;
 }
 
-export function Layout({ userId, onUserChange }: Props) {
+export function Layout({ users, userId, onUserChange }: Props) {
   function handleChange(e: React.ChangeEvent<HTMLSelectElement>) {
     const id = Number(e.target.value);
     setCurrentUserId(id);
     onUserChange(id);
   }
 
+  const currentUser = users.find((u) => u.id === userId);
+
   return (
     <div className="app-shell">
       <header className="app-header">
-        <span className="app-title">Equipment Inspection Deferral</span>
+        <span className="app-title">ระบบขอเลื่อนกำหนดตรวจสอบอุปกรณ์</span>
         <div className="header-right">
           <span className="user-label">ผู้ใช้งาน</span>
           <select value={userId} onChange={handleChange}>
-            {USERS.map((u) => (
-              <option key={u.id} value={u.id}>{u.label}</option>
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.fullName} ({u.role.nameTh})
+              </option>
             ))}
           </select>
+          {currentUser && (
+            <span className="user-role-badge">{currentUser.role.nameTh}</span>
+          )}
         </div>
       </header>
       <div className="app-body">

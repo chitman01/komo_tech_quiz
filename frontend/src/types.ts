@@ -1,6 +1,9 @@
+export type { UserRoleCode, EquipmentStatusCode, ApprovalStatusCode } from './enums';
+import type { UserRoleCode, EquipmentStatusCode, ApprovalStatusCode } from './enums';
+
 export interface RefUserRole {
   id: number;
-  code: 'requester' | 'supervisor' | 'department_manager';
+  code: UserRoleCode;
   nameTh: string;
 }
 
@@ -13,6 +16,12 @@ export interface AppUser {
   role: RefUserRole;
 }
 
+export interface RefEquipmentStatus {
+  id: number;
+  code: EquipmentStatusCode;
+  nameTh: string;
+}
+
 export interface Equipment {
   id: number;
   tagNo: string;
@@ -20,11 +29,14 @@ export interface Equipment {
   location: string;
   criticality: 'A' | 'B' | 'C';
   nextDueDate: string; // ISO date string
+  isActive: boolean;
+  statusId: number;
+  status: RefEquipmentStatus;
 }
 
 export interface RefApprovalStatus {
   id: number;
-  code: 'pending' | 'approved' | 'rejected';
+  code: ApprovalStatusCode;
   nameTh: string;
 }
 

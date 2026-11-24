@@ -30,6 +30,16 @@ model AppUser {
   @@map("app_user")
 }
 
+model RefEquipmentStatus {
+  id     Int    @id @default(autoincrement())
+  code   String @unique @db.VarChar(30)
+  nameTh String @map("name_th") @db.VarChar(60)
+
+  equipment Equipment[]
+
+  @@map("ref_equipment_status")
+}
+
 model Equipment {
   id          Int      @id
   tagNo       String   @unique @map("tag_no") @db.VarChar(30)
@@ -37,7 +47,11 @@ model Equipment {
   location    String   @db.VarChar(60)
   criticality String   @db.Char(1)
   nextDueDate DateTime @map("next_due_date") @db.Date
+  isActive    Boolean   @default(true) @map("is_active")
+  statusId    Int       @map("status_id")
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz
 
+  status           RefEquipmentStatus @relation(fields: [statusId], references: [id])
   deferralRequests DeferralRequest[]
 
   @@map("equipment")
