@@ -14,8 +14,8 @@ function formatDate(iso: string) {
   });
 }
 
-const canReview = (role?: string) =>
-  role === 'supervisor' || role === 'department_manager';
+const canReview = (roleCode?: string) =>
+  roleCode === 'supervisor' || roleCode === 'department_manager';
 
 function tomorrowString() {
   const d = new Date();
@@ -113,7 +113,7 @@ export function RequestsPage({ currentUser }: Props) {
     <div>
       <div className="page-header">
         <h1>รายการคำขอเลื่อนกำหนด</h1>
-        {currentUser?.role === 'requester' && (
+        {currentUser?.role.code === 'requester' && (
           <button className="btn" onClick={openModal}>+ สร้างคำขอ</button>
         )}
       </div>
@@ -209,24 +209,28 @@ export function RequestsPage({ currentUser }: Props) {
         </div>
       )}
 
-      {requests.length === 0 ? (
-        <p className="page-status">ยังไม่พบรายการคำขอ</p>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>อุปกรณ์</th>
+              <th>ผู้ยื่น</th>
+              <th>กำหนดเดิม</th>
+              <th>วันที่ขอเลื่อน</th>
+              <th>เหตุผล</th>
+              <th>สถานะ</th>
+              {canReview(currentUser?.role.code) && <th>การดำเนินการ</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {requests.length === 0 && (
               <tr>
-                <th>อุปกรณ์</th>
-                <th>ผู้ยื่น</th>
-                <th>กำหนดเดิม</th>
-                <th>วันที่ขอเลื่อน</th>
-                <th>เหตุผล</th>
-                <th>สถานะ</th>
-                {canReview(currentUser?.role) && <th>การดำเนินการ</th>}
+                <td colSpan={canReview(currentUser?.role.code) ? 7 : 6} className="page-status">
+                  ยังไม่พบรายการคำขอ
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {requests.map((req) => (
+            )}
+            {requests.map((req) => (
                 <tr key={req.id}>
                   <td>
                     <code>{req.equipment.tagNo}</code>
@@ -236,10 +240,10 @@ export function RequestsPage({ currentUser }: Props) {
                   <td>{formatDate(req.originalDueDate)}</td>
                   <td>{formatDate(req.requestedDate)}</td>
                   <td className="reason-cell">{req.reason}</td>
-                  <td><StatusBadge value={req.status} /></td>
-                  {canReview(currentUser?.role) && (
+                  <td><StatusBadge value={req.approvalStatus.code} /></td>
+                  {canReview(currentUser?.role.code) && (
                     <td>
-                      {req.status === 'pending' && (
+                      {req.approvalStatus.code === 'pending' && (
                         <div className="action-buttons">
                           <button
                             className="btn btn-sm btn-approve"
@@ -259,10 +263,9 @@ export function RequestsPage({ currentUser }: Props) {
                   )}
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

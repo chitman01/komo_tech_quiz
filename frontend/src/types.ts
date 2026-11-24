@@ -1,8 +1,16 @@
+export interface RefUserRole {
+  id: number;
+  code: 'requester' | 'supervisor' | 'department_manager';
+  nameTh: string;
+}
+
 export interface AppUser {
   id: number;
   username: string;
   fullName: string;
-  role: 'requester' | 'supervisor' | 'department_manager';
+  roleId: number;
+  isActive: boolean;
+  role: RefUserRole;
 }
 
 export interface Equipment {
@@ -14,6 +22,12 @@ export interface Equipment {
   nextDueDate: string; // ISO date string
 }
 
+export interface RefApprovalStatus {
+  id: number;
+  code: 'pending' | 'approved' | 'rejected';
+  nameTh: string;
+}
+
 export interface DeferralRequest {
   id: number;
   equipment: Equipment;
@@ -21,7 +35,8 @@ export interface DeferralRequest {
   requestedDate: string;
   originalDueDate: string;
   reason: string;
-  status: 'pending' | 'approved' | 'rejected';
+  approvalStatusId: number;
+  approvalStatus: RefApprovalStatus;
   reviewer?: AppUser;
   reviewedAt?: string;
   createdAt: string;

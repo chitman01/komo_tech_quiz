@@ -7,10 +7,15 @@ import type { AppUser } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { checkApprovalPolicy } from './deferral-policy.js';
 
+const PENDING_ID  = 1;
+const APPROVED_ID = 2;
+const REJECTED_ID = 3;
+
 const REQUEST_INCLUDE = {
   equipment: true,
   requester: true,
   reviewer: true,
+  approvalStatus: true,
 } as const;
 
 @Injectable()
@@ -28,7 +33,7 @@ export class DeferralRequestsService {
     requester: AppUser,
     dto: { equipmentId: number; requestedDate: string; reason: string },
   ) {
-    if (requester.role !== 'requester') {
+    if (requester.role.code !== 'requester') {
       throw new ForbiddenException('เฉพาะ requester เท่านั้นที่ยื่นคำขอได้');
     }
 
@@ -44,6 +49,7 @@ export class DeferralRequestsService {
         requestedDate: new Date(dto.requestedDate),
         originalDueDate: equipment.nextDueDate,
         reason: dto.reason,
+        approvalStatusId: PENDING_ID,
       },
       include: REQUEST_INCLUDE,
     });
@@ -55,14 +61,14 @@ export class DeferralRequestsService {
       include: { equipment: true },
     });
     if (!req) throw new NotFoundException(`DeferralRequest ${id} not found`);
-    if (req.status !== 'pending') {
+    if (req.approvalStatusId !== PENDING_ID) {
       throw new ForbiddenException('คำขอนี้ไม่ได้อยู่ในสถานะ pending');
     }
 
     const approvedCountInCycle = await this.prisma.deferralRequest.count({
       where: {
         equipmentId: req.equipmentId,
-        status: 'approved',
+        approvalStatusId: APPROVED_ID,
         originalDueDate: req.originalDueDate,
         id: { not: id },
       },
@@ -73,7 +79,7 @@ export class DeferralRequestsService {
       originalDueDate: req.originalDueDate,
       requestedDate: req.requestedDate,
       approvedCountInCycle,
-      reviewerRole: reviewer.role,
+      reviewerRole: reviewer.role.code,
     });
 
     if (!policy.allowed) {
@@ -82,8 +88,8 @@ export class DeferralRequestsService {
 
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.deferralRequest.update({
-        where: { id, status: 'pending' },
-        data: { status: 'approved', reviewerId: reviewer.id, reviewedAt: new Date() },
+        where: { id, approvalStatusId: PENDING_ID },
+        data: { approvalStatusId: APPROVED_ID, reviewerId: reviewer.id, reviewedAt: new Date() },
         include: REQUEST_INCLUDE,
       });
 
@@ -97,19 +103,19 @@ export class DeferralRequestsService {
   }
 
   async reject(id: number, reviewer: AppUser) {
-    if (reviewer.role !== 'supervisor' && reviewer.role !== 'department_manager') {
+    if (reviewer.role.code !== 'supervisor' && reviewer.role.code !== 'department_manager') {
       throw new ForbiddenException('ต้องเป็น supervisor หรือ department_manager');
     }
 
     const req = await this.prisma.deferralRequest.findUnique({ where: { id } });
     if (!req) throw new NotFoundException(`DeferralRequest ${id} not found`);
-    if (req.status !== 'pending') {
+    if (req.approvalStatusId !== PENDING_ID) {
       throw new ForbiddenException('คำขอนี้ไม่ได้อยู่ในสถานะ pending');
     }
 
     return this.prisma.deferralRequest.update({
       where: { id },
-      data: { status: 'rejected', reviewerId: reviewer.id, reviewedAt: new Date() },
+      data: { approvalStatusId: REJECTED_ID, reviewerId: reviewer.id, reviewedAt: new Date() },
       include: REQUEST_INCLUDE,
     });
   }

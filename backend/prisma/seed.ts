@@ -12,13 +12,23 @@ function daysFromNow(offset: number): Date {
 }
 
 async function main() {
+  // ref_user_role (1=requester, 2=supervisor, 3=department_manager) — seeded by migration
+  await prisma.refUserRole.createMany({
+    data: [
+      { id: 1, code: 'requester',          nameTh: 'ผู้ยื่นคำขอ' },
+      { id: 2, code: 'supervisor',         nameTh: 'หัวหน้างาน' },
+      { id: 3, code: 'department_manager', nameTh: 'ผู้จัดการฝ่าย' },
+    ],
+    skipDuplicates: true,
+  });
+
   await prisma.appUser.createMany({
     data: [
-      { id: 1, username: 'somchai.t', fullName: 'Somchai Thongdee', role: 'requester' },
-      { id: 2, username: 'nattaya.p', fullName: 'Nattaya Pornsawan', role: 'requester' },
-      { id: 3, username: 'wichai.k', fullName: 'Wichai Kaewsri', role: 'supervisor' },
-      { id: 4, username: 'pensri.m', fullName: 'Pensri Maneerat', role: 'supervisor' },
-      { id: 5, username: 'anan.s', fullName: 'Anan Siriwat', role: 'department_manager' },
+      { id: 1, username: 'somchai.t', fullName: 'Somchai Thongdee',   roleId: 1 },
+      { id: 2, username: 'nattaya.p', fullName: 'Nattaya Pornsawan',  roleId: 1 },
+      { id: 3, username: 'wichai.k',  fullName: 'Wichai Kaewsri',     roleId: 2 },
+      { id: 4, username: 'pensri.m',  fullName: 'Pensri Maneerat',    roleId: 2 },
+      { id: 5, username: 'anan.s',    fullName: 'Anan Siriwat',       roleId: 3 },
     ],
     skipDuplicates: true,
   });

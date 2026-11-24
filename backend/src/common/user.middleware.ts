@@ -15,9 +15,15 @@ export class UserMiddleware implements NestMiddleware {
       throw new UnauthorizedException('X-User-Id header is required');
     }
 
-    const user = await this.prisma.appUser.findUnique({ where: { id: userId } });
+    const user = await this.prisma.appUser.findUnique({
+      where: { id: userId },
+      include: { role: true },
+    });
     if (!user) {
       throw new UnauthorizedException(`User ${userId} not found`);
+    }
+    if (!user.isActive) {
+      throw new UnauthorizedException(`User ${userId} is inactive`);
     }
 
     req.user = user;

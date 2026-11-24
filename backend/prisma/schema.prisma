@@ -6,12 +6,24 @@ datasource db {
   provider = "postgresql"
 }
 
-model AppUser {
-  id       Int    @id
-  username String @unique @db.VarChar(50)
-  fullName String @map("full_name") @db.VarChar(120)
-  role     String @db.VarChar(30)
+model RefUserRole {
+  id     Int    @id @default(autoincrement())
+  code   String @unique @db.VarChar(30)
+  nameTh String @map("name_th") @db.VarChar(60)
 
+  users AppUser[]
+
+  @@map("ref_user_role")
+}
+
+model AppUser {
+  id       Int     @id
+  username String  @unique @db.VarChar(50)
+  fullName String  @map("full_name") @db.VarChar(120)
+  roleId   Int     @map("role_id")
+  isActive Boolean @default(true) @map("is_active")
+
+  role               RefUserRole       @relation(fields: [roleId], references: [id])
   requestedDeferrals DeferralRequest[] @relation("requester")
   reviewedDeferrals  DeferralRequest[] @relation("reviewer")
 
@@ -31,7 +43,16 @@ model Equipment {
   @@map("equipment")
 }
 
-// status: pending | approved | rejected
+model RefApprovalStatus {
+  id     Int    @id @default(autoincrement())
+  code   String @unique @db.VarChar(20)
+  nameTh String @map("name_th") @db.VarChar(60)
+
+  deferralRequests DeferralRequest[]
+
+  @@map("ref_approval_status")
+}
+
 // originalDueDate: equipment.nextDueDate at the time of request — ใช้ตรวจสอบ "เลื่อนซ้ำ" ในรอบเดียวกัน
 model DeferralRequest {
   id              Int       @id @default(autoincrement())
@@ -40,14 +61,15 @@ model DeferralRequest {
   requestedDate   DateTime  @map("requested_date") @db.Date
   originalDueDate DateTime  @map("original_due_date") @db.Date
   reason          String
-  status          String    @default("pending") @db.VarChar(20)
-  reviewerId      Int?      @map("reviewer_id")
+  approvalStatusId  Int       @map("approval_status_id")
+  reviewerId        Int?      @map("reviewer_id")
   reviewedAt      DateTime? @map("reviewed_at")
   createdAt       DateTime  @default(now()) @map("created_at")
 
-  equipment Equipment @relation(fields: [equipmentId], references: [id])
-  requester AppUser   @relation("requester", fields: [requesterId], references: [id])
-  reviewer  AppUser?  @relation("reviewer", fields: [reviewerId], references: [id])
+  equipment      Equipment         @relation(fields: [equipmentId], references: [id])
+  requester      AppUser           @relation("requester", fields: [requesterId], references: [id])
+  reviewer       AppUser?          @relation("reviewer", fields: [reviewerId], references: [id])
+  approvalStatus RefApprovalStatus @relation(fields: [approvalStatusId], references: [id])
 
   @@map("deferral_request")
 }
