@@ -1,0 +1,49 @@
+import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import type { AppUser } from '@prisma/client';
+import { z } from 'zod';
+import { CurrentUser } from '../common/current-user.decorator.js';
+import { DeferralRequestsService } from './deferral-requests.service.js';
+
+const idSchema = z.coerce.number().int().positive();
+
+const createSchema = z.object({
+  equipmentId: z.number().int().positive(),
+  requestedDate: z.string().date(),
+  reason: z.string().min(1).max(2000),
+});
+
+@Controller('deferral-requests')
+export class DeferralRequestsController {
+  constructor(private readonly service: DeferralRequestsService) {}
+
+  @Get()
+  findAll() {
+    return this.service.findAll();
+  }
+
+  @Post()
+  create(
+    @Body({ schema: createSchema }) body: z.infer<typeof createSchema>,
+    @CurrentUser() user: AppUser,
+  ) {
+    return this.service.create(user, body);
+  }
+
+  @Patch(':id/approve')
+  @HttpCode(200)
+  approve(
+    @Param('id', { schema: idSchema }) id: number,
+    @CurrentUser() user: AppUser,
+  ) {
+    return this.service.approve(id, user);
+  }
+
+  @Patch(':id/reject')
+  @HttpCode(200)
+  reject(
+    @Param('id', { schema: idSchema }) id: number,
+    @CurrentUser() user: AppUser,
+  ) {
+    return this.service.reject(id, user);
+  }
+}

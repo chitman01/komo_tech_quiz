@@ -1,0 +1,57 @@
+import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+
+const adapter = new PrismaPg(process.env.DATABASE_URL!);
+const prisma = new PrismaClient({ adapter });
+
+function daysFromNow(offset: number): Date {
+  const d = new Date();
+  d.setUTCHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + offset);
+  return d;
+}
+
+async function main() {
+  await prisma.appUser.createMany({
+    data: [
+      { id: 1, username: 'somchai.t', fullName: 'Somchai Thongdee', role: 'requester' },
+      { id: 2, username: 'nattaya.p', fullName: 'Nattaya Pornsawan', role: 'requester' },
+      { id: 3, username: 'wichai.k', fullName: 'Wichai Kaewsri', role: 'supervisor' },
+      { id: 4, username: 'pensri.m', fullName: 'Pensri Maneerat', role: 'supervisor' },
+      { id: 5, username: 'anan.s', fullName: 'Anan Siriwat', role: 'department_manager' },
+    ],
+    skipDuplicates: true,
+  });
+
+  await prisma.equipment.createMany({
+    data: [
+      { id: 1,  tagNo: 'PSV-1001', name: 'Pressure Safety Valve - Separator Inlet',  location: 'Platform A - Deck 1', criticality: 'A', nextDueDate: daysFromNow(-12) },
+      { id: 2,  tagNo: 'PSV-1002', name: 'Pressure Safety Valve - Gas Scrubber',     location: 'Platform A - Deck 1', criticality: 'A', nextDueDate: daysFromNow(-3) },
+      { id: 3,  tagNo: 'PSV-1003', name: 'Pressure Safety Valve - Test Separator',   location: 'Platform A - Deck 2', criticality: 'A', nextDueDate: daysFromNow(5) },
+      { id: 4,  tagNo: 'PMP-2001', name: 'Main Export Pump',                          location: 'Platform A - Deck 2', criticality: 'A', nextDueDate: daysFromNow(9) },
+      { id: 5,  tagNo: 'PMP-2002', name: 'Standby Export Pump',                       location: 'Platform A - Deck 2', criticality: 'B', nextDueDate: daysFromNow(14) },
+      { id: 6,  tagNo: 'CMP-3001', name: 'Gas Compressor Train 1',                    location: 'Platform B - Deck 1', criticality: 'A', nextDueDate: daysFromNow(21) },
+      { id: 7,  tagNo: 'CMP-3002', name: 'Gas Compressor Train 2',                    location: 'Platform B - Deck 1', criticality: 'A', nextDueDate: daysFromNow(45) },
+      { id: 8,  tagNo: 'GEN-4001', name: 'Emergency Diesel Generator',                location: 'Platform B - Deck 3', criticality: 'A', nextDueDate: daysFromNow(2) },
+      { id: 9,  tagNo: 'GEN-4002', name: 'Main Turbine Generator',                    location: 'Platform B - Deck 3', criticality: 'A', nextDueDate: daysFromNow(60) },
+      { id: 10, tagNo: 'FDT-5001', name: 'Fire Detection Panel - Zone 1',             location: 'Platform A - Deck 1', criticality: 'A', nextDueDate: daysFromNow(30) },
+      { id: 11, tagNo: 'FDT-5002', name: 'Fire Detection Panel - Zone 2',             location: 'Platform A - Deck 2', criticality: 'B', nextDueDate: daysFromNow(33) },
+      { id: 12, tagNo: 'HVC-6001', name: 'HVAC Unit - Control Room',                  location: 'Platform A - Deck 3', criticality: 'C', nextDueDate: daysFromNow(7) },
+      { id: 13, tagNo: 'HVC-6002', name: 'HVAC Unit - Accommodation',                 location: 'Platform B - Deck 4', criticality: 'C', nextDueDate: daysFromNow(70) },
+      { id: 14, tagNo: 'CRN-7001', name: 'Pedestal Crane - Port Side',                location: 'Platform A - Deck 4', criticality: 'B', nextDueDate: daysFromNow(-6) },
+      { id: 15, tagNo: 'CRN-7002', name: 'Pedestal Crane - Starboard',                location: 'Platform A - Deck 4', criticality: 'B', nextDueDate: daysFromNow(18) },
+      { id: 16, tagNo: 'VSL-8001', name: 'Production Separator V-101',                location: 'Platform B - Deck 2', criticality: 'A', nextDueDate: daysFromNow(11) },
+      { id: 17, tagNo: 'VSL-8002', name: 'Flare Knockout Drum V-201',                 location: 'Platform B - Deck 2', criticality: 'B', nextDueDate: daysFromNow(27) },
+      { id: 18, tagNo: 'INS-9001', name: 'Level Transmitter LT-101',                  location: 'Platform A - Deck 1', criticality: 'C', nextDueDate: daysFromNow(4) },
+      { id: 19, tagNo: 'INS-9002', name: 'Flow Meter FT-205',                         location: 'Platform B - Deck 1', criticality: 'C', nextDueDate: daysFromNow(52) },
+      { id: 20, tagNo: 'ESD-1101', name: 'Emergency Shutdown Valve SDV-01',           location: 'Platform A - Deck 1', criticality: 'A', nextDueDate: daysFromNow(1) },
+    ],
+    skipDuplicates: true,
+  });
+
+  console.log('Seed completed.');
+}
+
+main()
+  .catch((e) => { console.error(e); process.exit(1); })
+  .finally(() => prisma.$disconnect());
