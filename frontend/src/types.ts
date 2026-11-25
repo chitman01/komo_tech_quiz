@@ -22,12 +22,20 @@ export interface RefEquipmentStatus {
   nameTh: string;
 }
 
+export interface RefCriticality {
+  id: number;
+  code: 'A' | 'B' | 'C';
+  nameTh: string;
+  maxDeferDays: number | null;
+}
+
 export interface Equipment {
   id: number;
   tagNo: string;
   name: string;
   location: string;
-  criticality: 'A' | 'B' | 'C';
+  criticalityId: number;
+  criticality: RefCriticality;
   nextDueDate: string; // ISO date string
   isActive: boolean;
   statusId: number;

@@ -68,7 +68,7 @@ export function DeferralFormPage() {
         </div>
         <div className="equipment-card-row">
           <span className="label">Criticality</span>
-          <CriticalityBadge value={equipment.criticality} />
+          <CriticalityBadge value={equipment.criticality.code} />
         </div>
         <div className="equipment-card-row">
           <span className="label">กำหนดเดิม</span>
@@ -76,7 +76,7 @@ export function DeferralFormPage() {
         </div>
       </div>
 
-      {equipment.criticality === 'A' && (
+      {equipment.criticality.code === 'A' && (
         <div className="policy-note">
           <strong>นโยบาย 4.2 — Criticality A:</strong>{' '}
           เลื่อนได้ไม่เกิน 30 วันจากกำหนดเดิม และเลื่อนซ้ำได้ไม่เกิน 1 ครั้งต่อรอบ

@@ -1,5 +1,5 @@
 interface Props {
-  value: 'A' | 'B' | 'C';
+  value: string;
 }
 
 export function CriticalityBadge({ value }: Props) {

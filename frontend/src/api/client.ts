@@ -1,8 +1,9 @@
-import type { AppUser, CreateDeferralRequestDto, DeferralRequest, Equipment, RefApprovalStatus, RefEquipmentStatus } from '../types';
+import type { AppUser, CreateDeferralRequestDto, DeferralRequest, Equipment, RefApprovalStatus, RefCriticality, RefEquipmentStatus } from '../types';
 
 export interface InitData {
   ref_approval_status: RefApprovalStatus[];
   ref_equipment_status: RefEquipmentStatus[];
+  ref_criticality: RefCriticality[];
   user: AppUser[];
 }
 

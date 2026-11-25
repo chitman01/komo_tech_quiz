@@ -1,5 +1,5 @@
 export interface PolicyInput {
-  criticality: string;
+  maxDeferDays: number | null;
   originalDueDate: Date;
   requestedDate: Date;
   /** จำนวนคำขอที่ approved แล้ว ในรอบเดียวกัน (originalDueDate เดิม) */
@@ -15,37 +15,35 @@ export interface PolicyResult {
 /**
  * ตรวจสอบนโยบาย 4.2 — ผู้ใดมีสิทธิ์อนุมัติคำขอเลื่อนกำหนด
  *
- * Criticality A:
+ * maxDeferDays = null (B/C): supervisor หรือ department_manager อนุมัติได้ทันที
+ * maxDeferDays = 30 (A):
  *   - เลื่อนได้ไม่เกิน 30 วันจากกำหนดเดิม
  *   - เลื่อนซ้ำได้ไม่เกิน 1 ครั้งต่อรอบ
  *   - หากเกินเงื่อนไขใดข้อ → ต้องผ่าน department_manager
- *
- * Criticality B / C:
- *   - supervisor หรือ department_manager อนุมัติได้
  */
 export function checkApprovalPolicy(input: PolicyInput): PolicyResult {
-  const { criticality, originalDueDate, requestedDate, approvedCountInCycle, reviewerRole } = input;
+  const { maxDeferDays, originalDueDate, requestedDate, approvedCountInCycle, reviewerRole } = input;
 
   const canReview = reviewerRole === 'supervisor' || reviewerRole === 'department_manager';
   if (!canReview) {
     return { allowed: false, reason: 'ต้องเป็น supervisor หรือ department_manager' };
   }
 
-  if (criticality !== 'A') {
+  if (maxDeferDays === null) {
     return { allowed: true };
   }
 
-  // — Criticality A: บังคับใช้นโยบาย 4.2 —
+  // มี limit → บังคับใช้นโยบาย
   const msPerDay = 1000 * 60 * 60 * 24;
   const daysDiff = Math.ceil((requestedDate.getTime() - originalDueDate.getTime()) / msPerDay);
 
-  const exceedsMaxDays = daysDiff > 30;
+  const exceedsMaxDays = daysDiff > maxDeferDays;
   const exceedsMaxDeferrals = approvedCountInCycle >= 1;
 
   if (exceedsMaxDays || exceedsMaxDeferrals) {
     if (reviewerRole !== 'department_manager') {
       const reasons: string[] = [];
-      if (exceedsMaxDays) reasons.push(`วันที่ขอเกิน 30 วัน (${daysDiff} วัน)`);
+      if (exceedsMaxDays) reasons.push(`วันที่ขอเกิน ${maxDeferDays} วัน (${daysDiff} วัน)`);
       if (exceedsMaxDeferrals) reasons.push('เลื่อนซ้ำในรอบการตรวจสอบเดิมแล้ว');
       return {
         allowed: false,

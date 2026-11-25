@@ -15,7 +15,7 @@ const EQ_STATUS_ACTIVE    = 1;
 const EQ_STATUS_DEFERRING = 3;
 
 const REQUEST_INCLUDE = {
-  equipment: { include: { status: true } },
+  equipment: { include: { status: true, criticality: true } },
   requester: true,
   reviewer: true,
   approvalStatus: true,
@@ -72,7 +72,7 @@ export class DeferralRequestsService {
   async approve(id: number, reviewer: AppUserWithRole, note?: string) {
     const req = await this.prisma.deferralRequest.findUnique({
       where: { id },
-      include: { equipment: true },
+      include: { equipment: { include: { criticality: true } } },
     });
     if (!req) throw new NotFoundException(`DeferralRequest ${id} not found`);
     if (req.approvalStatusId !== PENDING_ID) {
@@ -89,7 +89,7 @@ export class DeferralRequestsService {
     });
 
     const policy = checkApprovalPolicy({
-      criticality: req.equipment.criticality,
+      maxDeferDays: req.equipment.criticality.maxDeferDays,
       originalDueDate: req.originalDueDate,
       requestedDate: req.requestedDate,
       approvedCountInCycle,

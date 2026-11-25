@@ -156,7 +156,7 @@ export function RequestsPage({ currentUser }: Props) {
                 <span className="detail-label">ตำแหน่ง</span>
                 <span>{detailRequest.equipment.location}</span>
                 <span className="detail-label">Criticality</span>
-                <span><CriticalityBadge value={detailRequest.equipment.criticality} /></span>
+                <span><CriticalityBadge value={detailRequest.equipment.criticality.code} /></span>
                 <span className="detail-label">สถานะอุปกรณ์</span>
                 <span>
                   <span className={`badge badge-eq-status-${detailRequest.equipment.status.code}`}>
@@ -229,7 +229,7 @@ export function RequestsPage({ currentUser }: Props) {
                 <span className="detail-label">ตำแหน่ง</span>
                 <span>{actionRequest.equipment.location}</span>
                 <span className="detail-label">Criticality</span>
-                <span><CriticalityBadge value={actionRequest.equipment.criticality} /></span>
+                <span><CriticalityBadge value={actionRequest.equipment.criticality.code} /></span>
                 <span className="detail-label">สถานะอุปกรณ์</span>
                 <span>
                   <span className={`badge badge-eq-status-${actionRequest.equipment.status.code}`}>
@@ -315,7 +315,7 @@ export function RequestsPage({ currentUser }: Props) {
                   </div>
                   <div className="equipment-card-row">
                     <span className="label">Criticality</span>
-                    <CriticalityBadge value={selectedEquipment.criticality} />
+                    <CriticalityBadge value={selectedEquipment.criticality.code} />
                   </div>
                   <div className="equipment-card-row">
                     <span className="label">กำหนดเดิม</span>
@@ -328,7 +328,7 @@ export function RequestsPage({ currentUser }: Props) {
                 </div>
               )}
 
-              {selectedEquipment?.criticality === 'A' && (
+              {selectedEquipment?.criticality.code === 'A' && (
                 <div className="policy-note">
                   <strong>นโยบาย 4.2 — Criticality A:</strong>{' '}
                   เลื่อนได้ไม่เกิน 30 วัน และเลื่อนซ้ำได้ไม่เกิน 1 ครั้งต่อรอบ กรณีเกินเงื่อนไขต้องผ่านผู้จัดการฝ่าย

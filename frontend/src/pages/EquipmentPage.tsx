@@ -188,7 +188,7 @@ export function EquipmentPage() {
                 <td data-label="Tag No"><code>{eq.tagNo}</code></td>
                 <td data-label="ชื่อ">{eq.name}</td>
                 <td data-label="ตำแหน่ง">{eq.location}</td>
-                <td data-label="Criticality"><CriticalityBadge value={eq.criticality} /></td>
+                <td data-label="Criticality"><CriticalityBadge value={eq.criticality.code} /></td>
                 <td data-label="กำหนดตรวจสอบ" className={isOverdue(eq.nextDueDate) ? 'overdue' : ''}>
                   {formatDate(eq.nextDueDate)}
                 </td>

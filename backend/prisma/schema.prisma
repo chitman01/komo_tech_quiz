@@ -40,18 +40,30 @@ model RefEquipmentStatus {
   @@map("ref_equipment_status")
 }
 
+model RefCriticality {
+  id           Int       @id @default(autoincrement())
+  code         String    @unique @db.Char(1)
+  nameTh       String    @map("name_th") @db.VarChar(60)
+  maxDeferDays Int?      @map("max_defer_days")
+
+  equipment Equipment[]
+
+  @@map("ref_criticality")
+}
+
 model Equipment {
-  id          Int      @id
-  tagNo       String   @unique @map("tag_no") @db.VarChar(30)
-  name        String   @db.VarChar(120)
-  location    String   @db.VarChar(60)
-  criticality String   @db.Char(1)
-  nextDueDate DateTime @map("next_due_date") @db.Date
-  isActive    Boolean   @default(true) @map("is_active")
-  statusId    Int       @map("status_id")
-  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz
+  id            Int      @id
+  tagNo         String   @unique @map("tag_no") @db.VarChar(30)
+  name          String   @db.VarChar(120)
+  location      String   @db.VarChar(60)
+  criticalityId Int      @map("criticality_id")
+  nextDueDate   DateTime @map("next_due_date") @db.Date
+  isActive      Boolean  @default(true) @map("is_active")
+  statusId      Int      @map("status_id")
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz
 
   status           RefEquipmentStatus @relation(fields: [statusId], references: [id])
+  criticality      RefCriticality     @relation(fields: [criticalityId], references: [id])
   deferralRequests DeferralRequest[]
 
   @@map("equipment")

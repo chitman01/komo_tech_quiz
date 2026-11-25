@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-const EQUIPMENT_INCLUDE = { status: true } as const;
+const EQUIPMENT_INCLUDE = { status: true, criticality: true } as const;
 
 @Injectable()
 export class EquipmentService {
