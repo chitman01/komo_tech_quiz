@@ -76,10 +76,10 @@ export function DeferralFormPage() {
         </div>
       </div>
 
-      {equipment.criticality.code === 'A' && (
+      {equipment.criticality.maxDeferDays !== null && (
         <div className="policy-note">
-          <strong>นโยบาย 4.2 — Criticality A:</strong>{' '}
-          เลื่อนได้ไม่เกิน 30 วันจากกำหนดเดิม และเลื่อนซ้ำได้ไม่เกิน 1 ครั้งต่อรอบ
+          <strong>นโยบาย 4.2 — Criticality {equipment.criticality.code}:</strong>{' '}
+          เลื่อนได้ไม่เกิน {equipment.criticality.maxDeferDays} วันจากกำหนดเดิม และเลื่อนซ้ำได้ไม่เกิน 1 ครั้งต่อรอบ
           กรณีเกินเงื่อนไขต้องผ่านผู้จัดการฝ่าย
         </div>
       )}

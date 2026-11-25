@@ -328,10 +328,10 @@ export function RequestsPage({ currentUser }: Props) {
                 </div>
               )}
 
-              {selectedEquipment?.criticality.code === 'A' && (
+              {selectedEquipment?.criticality.maxDeferDays !== null && selectedEquipment?.criticality.maxDeferDays !== undefined && (
                 <div className="policy-note">
-                  <strong>นโยบาย 4.2 — Criticality A:</strong>{' '}
-                  เลื่อนได้ไม่เกิน 30 วัน และเลื่อนซ้ำได้ไม่เกิน 1 ครั้งต่อรอบ กรณีเกินเงื่อนไขต้องผ่านผู้จัดการฝ่าย
+                  <strong>นโยบาย 4.2 — Criticality {selectedEquipment.criticality.code}:</strong>{' '}
+                  เลื่อนได้ไม่เกิน {selectedEquipment.criticality.maxDeferDays} วัน และเลื่อนซ้ำได้ไม่เกิน 1 ครั้งต่อรอบ กรณีเกินเงื่อนไขต้องผ่านผู้จัดการฝ่าย
                 </div>
               )}
 
