@@ -27,7 +27,14 @@ interface EditForm {
   statusId: number;
 }
 
-function DeferralModal({ equipmentId, onClose, onSuccess, onToast }: { equipmentId: number; onClose: () => void; onSuccess: () => void; onToast: (msg: string) => void }) {
+function maxDeferDateString(nextDueDate: string, maxDeferDays: number | null): string | undefined {
+  if (maxDeferDays === null) return undefined;
+  const d = new Date(nextDueDate);
+  d.setUTCDate(d.getUTCDate() + maxDeferDays);
+  return d.toISOString().slice(0, 10);
+}
+
+function DeferralModal({ equipment, onClose, onSuccess, onToast }: { equipment: Equipment; onClose: () => void; onSuccess: () => void; onToast: (msg: string) => void }) {
   const [requestedDate, setRequestedDate] = useState('');
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -36,13 +43,14 @@ function DeferralModal({ equipmentId, onClose, onSuccess, onToast }: { equipment
   const minDate = new Date();
   minDate.setDate(minDate.getDate() + 1);
   const minDateStr = minDate.toISOString().slice(0, 10);
+  const maxDateStr = maxDeferDateString(equipment.nextDueDate, equipment.criticality.maxDeferDays);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setFormError('');
     try {
-      await createRequest({ equipmentId, requestedDate, reason });
+      await createRequest({ equipmentId: equipment.id, requestedDate, reason });
       onToast('ส่งคำขอเลื่อนกำหนดเรียบร้อย');
       onSuccess();
       onClose();
@@ -63,6 +71,7 @@ function DeferralModal({ equipmentId, onClose, onSuccess, onToast }: { equipment
             <input
               type="date"
               min={minDateStr}
+              max={maxDateStr}
               value={requestedDate}
               onChange={(e) => setRequestedDate(e.target.value)}
               required
@@ -100,7 +109,7 @@ export function EquipmentPage() {
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editError, setEditError] = useState('');
 
-  const [deferralEquipmentId, setDeferralEquipmentId] = useState<number | null>(null);
+  const [deferralEquipment, setDeferralEquipment] = useState<Equipment | null>(null);
   const toast = useToast();
   const location = useLocation();
 
@@ -202,7 +211,7 @@ export function EquipmentPage() {
                     <button
                       className="icon-btn"
                       title={eq.status.code === EquipmentStatusCode.Deferring ? 'มีคำขอเลื่อนกำหนดอยู่แล้ว' : 'ขอเลื่อนกำหนด'}
-                      onClick={() => setDeferralEquipmentId(eq.id)}
+                      onClick={() => setDeferralEquipment(eq)}
                       disabled={eq.status.code === EquipmentStatusCode.Deferring}
                     >
                       📅
@@ -290,10 +299,10 @@ export function EquipmentPage() {
       )}
 
       {/* Deferral modal */}
-      {deferralEquipmentId !== null && (
+      {deferralEquipment !== null && (
         <DeferralModal
-          equipmentId={deferralEquipmentId}
-          onClose={() => setDeferralEquipmentId(null)}
+          equipment={deferralEquipment}
+          onClose={() => setDeferralEquipment(null)}
           onSuccess={load}
           onToast={toast}
         />

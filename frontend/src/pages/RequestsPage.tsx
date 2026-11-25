@@ -28,7 +28,7 @@ function tomorrowString() {
 function maxDeferDateString(nextDueDate: string, maxDeferDays: number | null): string | undefined {
   if (maxDeferDays === null) return undefined;
   const d = new Date(nextDueDate);
-  d.setDate(d.getDate() + maxDeferDays);
+  d.setUTCDate(d.getUTCDate() + maxDeferDays);
   return d.toISOString().slice(0, 10);
 }
 
