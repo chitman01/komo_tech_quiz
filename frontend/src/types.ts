@@ -51,6 +51,7 @@ export interface DeferralRequest {
   approvalStatus: RefApprovalStatus;
   reviewer?: AppUser;
   reviewedAt?: string;
+  reviewNote?: string | null;
   createdAt: string;
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { createRequest, deleteEquipment, getEquipment, updateEquipment } from '../api/client';
 import { CriticalityBadge } from '../components/CriticalityBadge';
 import { EquipmentStatusCode } from '../enums';
@@ -58,7 +59,7 @@ function DeferralModal({ equipmentId, onClose, onSuccess, onToast }: { equipment
         <h2>ขอเลื่อนกำหนดตรวจสอบ</h2>
         <form className="deferral-form" onSubmit={handleSubmit}>
           <div className="form-field">
-            <label>วันที่ขอเลื่อน</label>
+            <label>วันที่ขอเลื่อน <span className="required-mark">*</span></label>
             <input
               type="date"
               min={minDateStr}
@@ -68,7 +69,7 @@ function DeferralModal({ equipmentId, onClose, onSuccess, onToast }: { equipment
             />
           </div>
           <div className="form-field">
-            <label>เหตุผล</label>
+            <label>เหตุผล <span className="required-mark">*</span></label>
             <textarea
               rows={4}
               value={reason}
@@ -101,6 +102,7 @@ export function EquipmentPage() {
 
   const [deferralEquipmentId, setDeferralEquipmentId] = useState<number | null>(null);
   const toast = useToast();
+  const location = useLocation();
 
   function load() {
     setLoading(true);
@@ -110,7 +112,7 @@ export function EquipmentPage() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [location.key]);
 
   function openEdit(eq: Equipment) {
     setEditItem(eq);

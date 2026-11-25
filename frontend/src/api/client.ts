@@ -67,10 +67,16 @@ export function deleteEquipment(id: number): Promise<void> {
   return request<void>(`/equipment/${id}`, { method: 'DELETE' });
 }
 
-export function approveRequest(id: number): Promise<DeferralRequest> {
-  return request<DeferralRequest>(`/deferral-requests/${id}/approve`, { method: 'PATCH' });
+export function approveRequest(id: number, note?: string): Promise<DeferralRequest> {
+  return request<DeferralRequest>(`/deferral-requests/${id}/approve`, {
+    method: 'PATCH',
+    body: JSON.stringify({ note }),
+  });
 }
 
-export function rejectRequest(id: number): Promise<DeferralRequest> {
-  return request<DeferralRequest>(`/deferral-requests/${id}/reject`, { method: 'PATCH' });
+export function rejectRequest(id: number, note?: string): Promise<DeferralRequest> {
+  return request<DeferralRequest>(`/deferral-requests/${id}/reject`, {
+    method: 'PATCH',
+    body: JSON.stringify({ note }),
+  });
 }

@@ -394,6 +394,11 @@ tbody tr:hover {
   justify-content: flex-end;
 }
 
+.required-mark {
+  color: #e53e3e;
+  margin-left: 1px;
+}
+
 .form-error {
   color: #e53e3e;
   font-size: 0.9rem;
@@ -439,6 +444,40 @@ tbody tr:hover {
   font-weight: 700;
   color: var(--text-h);
   margin-bottom: 1.25rem;
+}
+
+.modal-detail {
+  max-width: 640px;
+}
+
+.detail-section {
+  margin-bottom: 1.25rem;
+}
+
+.detail-section h3 {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  opacity: 0.55;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3rem;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.4rem 0.75rem;
+  align-items: start;
+}
+
+.detail-label {
+  font-size: 0.85rem;
+  color: var(--text);
+  opacity: 0.65;
+  padding-top: 0.1rem;
 }
 
 .form-field select {

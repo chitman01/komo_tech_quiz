@@ -42,9 +42,9 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout users={users} userId={userId} onUserChange={handleUserChange} />}>
-          <Route index element={<EquipmentPage />} />
+          <Route index element={<EquipmentPage key={userId} />} />
           <Route path="request/new" element={<DeferralFormPage />} />
-          <Route path="requests" element={<RequestsPage currentUser={currentUser} />} />
+          <Route path="requests" element={<RequestsPage key={userId} currentUser={currentUser} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

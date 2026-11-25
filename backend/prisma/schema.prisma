@@ -78,6 +78,7 @@ model DeferralRequest {
   approvalStatusId  Int       @map("approval_status_id")
   reviewerId        Int?      @map("reviewer_id")
   reviewedAt      DateTime? @map("reviewed_at")
+  reviewNote      String?   @map("review_note")
   createdAt       DateTime  @default(now()) @map("created_at")
 
   equipment      Equipment         @relation(fields: [equipmentId], references: [id])

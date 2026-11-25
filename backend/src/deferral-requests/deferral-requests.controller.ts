@@ -12,13 +12,17 @@ const createSchema = z.object({
   reason: z.string().min(1).max(2000),
 });
 
+const reviewSchema = z.object({
+  note: z.string().max(500).optional(),
+});
+
 @Controller('deferral-requests')
 export class DeferralRequestsController {
   constructor(private readonly service: DeferralRequestsService) {}
 
   @Get()
-  findAll() {
-    return this.service.findAll();
+  findAll(@CurrentUser() user: AppUserWithRole) {
+    return this.service.findAll(user);
   }
 
   @Post()
@@ -33,17 +37,19 @@ export class DeferralRequestsController {
   @HttpCode(200)
   approve(
     @Param('id', { schema: idSchema }) id: number,
+    @Body({ schema: reviewSchema }) body: z.infer<typeof reviewSchema>,
     @CurrentUser() user: AppUserWithRole,
   ) {
-    return this.service.approve(id, user);
+    return this.service.approve(id, user, body.note);
   }
 
   @Patch(':id/reject')
   @HttpCode(200)
   reject(
     @Param('id', { schema: idSchema }) id: number,
+    @Body({ schema: reviewSchema }) body: z.infer<typeof reviewSchema>,
     @CurrentUser() user: AppUserWithRole,
   ) {
-    return this.service.reject(id, user);
+    return this.service.reject(id, user, body.note);
   }
 }
