@@ -25,6 +25,13 @@ function tomorrowString() {
   return d.toISOString().slice(0, 10);
 }
 
+function maxDeferDateString(nextDueDate: string, maxDeferDays: number | null): string | undefined {
+  if (maxDeferDays === null) return undefined;
+  const d = new Date(nextDueDate);
+  d.setDate(d.getDate() + maxDeferDays);
+  return d.toISOString().slice(0, 10);
+}
+
 export function RequestsPage({ currentUser }: Props) {
   const [requests, setRequests] = useState<DeferralRequest[]>([]);
   const [error, setError] = useState('');
@@ -341,6 +348,7 @@ export function RequestsPage({ currentUser }: Props) {
                   id="modal-date"
                   type="date"
                   min={tomorrowString()}
+                  max={selectedEquipment ? maxDeferDateString(selectedEquipment.nextDueDate, selectedEquipment.criticality.maxDeferDays) : undefined}
                   value={requestedDate}
                   onChange={(e) => setRequestedDate(e.target.value)}
                   required
