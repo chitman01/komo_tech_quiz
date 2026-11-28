@@ -83,7 +83,7 @@ export class DeferralRequestsService {
       where: {
         equipmentId: req.equipmentId,
         approvalStatusId: APPROVED_ID,
-        originalDueDate: req.originalDueDate,
+        requestedDate: { gt: new Date() },
         id: { not: id },
       },
     });
