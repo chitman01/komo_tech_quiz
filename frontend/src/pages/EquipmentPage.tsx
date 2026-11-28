@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { createRequest, deleteEquipment, getEquipment, updateEquipment } from '../api/client';
+import { cancelDeferral, createRequest, deleteEquipment, getEquipment, updateEquipment } from '../api/client';
 import { CriticalityBadge } from '../components/CriticalityBadge';
 import { EquipmentStatusCode } from '../enums';
 import { useToast } from '../components/Toast';
@@ -142,6 +142,17 @@ export function EquipmentPage() {
     }
   }
 
+  async function handleCancelDeferral(eq: Equipment) {
+    if (!window.confirm(`ยืนยันการยกเลิกคำขอเลื่อนกำหนดของ "${eq.tagNo} – ${eq.name}" ?`)) return;
+    try {
+      const updated = await cancelDeferral(eq.id);
+      setItems((prev) => prev.map((it) => (it.id === updated.id ? updated : it)));
+      toast('ยกเลิกคำขอเรียบร้อย');
+    } catch (err) {
+      alert((err as Error).message);
+    }
+  }
+
   async function handleDelete(eq: Equipment) {
     if (!window.confirm(`ยืนยันการลบอุปกรณ์ "${eq.tagNo} – ${eq.name}" ?`)) return;
     try {
@@ -215,6 +226,15 @@ export function EquipmentPage() {
                     >
                       ✏️
                     </button>
+                    {eq.status.code === EquipmentStatusCode.Deferring && (
+                      <button
+                        className="icon-btn icon-btn-danger"
+                        title="ยกเลิกการยื่นคำขอ"
+                        onClick={() => handleCancelDeferral(eq)}
+                      >
+                        🚫
+                      </button>
+                    )}
                     <button
                       className="icon-btn icon-btn-danger"
                       title={eq.status.code === EquipmentStatusCode.Deferring ? 'ไม่สามารถลบได้ระหว่างเลื่อนกำหนด' : 'ลบ'}

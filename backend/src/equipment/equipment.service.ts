@@ -48,4 +48,26 @@ export class EquipmentService {
       data: { isActive: false, statusId: 2 },
     });
   }
+
+  async cancelDeferral(id: number) {
+    const equipment = await this.prisma.equipment.findUnique({ where: { id } });
+    if (!equipment) throw new NotFoundException(`Equipment ${id} not found`);
+
+    const pendingRequest = await this.prisma.deferralRequest.findFirst({
+      where: { equipmentId: id, approvalStatusId: 1 },
+    });
+    if (!pendingRequest) throw new NotFoundException('ไม่พบคำขอที่รอพิจารณาสำหรับอุปกรณ์นี้');
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.deferralRequest.update({
+        where: { id: pendingRequest.id },
+        data: { approvalStatusId: 4 },
+      });
+      return tx.equipment.update({
+        where: { id },
+        data: { statusId: 1 },
+        include: EQUIPMENT_INCLUDE,
+      });
+    });
+  }
 }

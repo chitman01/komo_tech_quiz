@@ -13,8 +13,9 @@ export const EquipmentStatusCode = {
 export type EquipmentStatusCode = typeof EquipmentStatusCode[keyof typeof EquipmentStatusCode];
 
 export const ApprovalStatusCode = {
-  Pending:  'pending',
-  Approved: 'approved',
-  Rejected: 'rejected',
+  Pending:   'pending',
+  Approved:  'approved',
+  Rejected:  'rejected',
+  Cancelled: 'cancelled',
 } as const;
 export type ApprovalStatusCode = typeof ApprovalStatusCode[keyof typeof ApprovalStatusCode];

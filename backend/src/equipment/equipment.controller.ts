@@ -33,6 +33,11 @@ export class EquipmentController {
     return this.equipment.update(id, body);
   }
 
+  @Patch(':id/cancel-deferral')
+  cancelDeferral(@Param('id', { schema: idSchema }) id: number) {
+    return this.equipment.cancelDeferral(id);
+  }
+
   @Delete(':id')
   @HttpCode(204)
   remove(@Param('id', { schema: idSchema }) id: number) {

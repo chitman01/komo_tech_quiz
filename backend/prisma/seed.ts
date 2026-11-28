@@ -22,6 +22,17 @@ async function main() {
     skipDuplicates: true,
   });
 
+  // ref_approval_status
+  await prisma.refApprovalStatus.createMany({
+    data: [
+      { id: 1, code: 'pending',   nameTh: 'รอพิจารณา' },
+      { id: 2, code: 'approved',  nameTh: 'อนุมัติ'   },
+      { id: 3, code: 'rejected',  nameTh: 'ไม่อนุมัติ' },
+      { id: 4, code: 'cancelled', nameTh: 'ยกเลิก'    },
+    ],
+    skipDuplicates: true,
+  });
+
   // ref_equipment_status
   await prisma.refEquipmentStatus.createMany({
     data: [
