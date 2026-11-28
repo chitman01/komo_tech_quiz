@@ -10,12 +10,6 @@ function tomorrowString() {
   return d.toISOString().slice(0, 10);
 }
 
-function maxDeferDateString(nextDueDate: string, maxDeferDays: number | null): string | undefined {
-  if (maxDeferDays === null) return undefined;
-  const d = new Date(nextDueDate);
-  d.setUTCDate(d.getUTCDate() + maxDeferDays);
-  return d.toISOString().slice(0, 10);
-}
 
 export function DeferralFormPage() {
   const [params] = useSearchParams();
@@ -98,8 +92,7 @@ export function DeferralFormPage() {
             id="requestedDate"
             type="date"
             min={tomorrowString()}
-            max={maxDeferDateString(equipment.nextDueDate, equipment.criticality.maxDeferDays)}
-            value={requestedDate}
+value={requestedDate}
             onChange={(e) => setRequestedDate(e.target.value)}
             required
           />

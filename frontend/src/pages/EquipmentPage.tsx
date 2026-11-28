@@ -27,13 +27,6 @@ interface EditForm {
   statusId: number;
 }
 
-function maxDeferDateString(nextDueDate: string, maxDeferDays: number | null): string | undefined {
-  if (maxDeferDays === null) return undefined;
-  const d = new Date(nextDueDate);
-  d.setUTCDate(d.getUTCDate() + maxDeferDays);
-  return d.toISOString().slice(0, 10);
-}
-
 function DeferralModal({ equipment, onClose, onSuccess, onToast }: { equipment: Equipment; onClose: () => void; onSuccess: () => void; onToast: (msg: string) => void }) {
   const [requestedDate, setRequestedDate] = useState('');
   const [reason, setReason] = useState('');
@@ -43,7 +36,6 @@ function DeferralModal({ equipment, onClose, onSuccess, onToast }: { equipment: 
   const minDate = new Date();
   minDate.setDate(minDate.getDate() + 1);
   const minDateStr = minDate.toISOString().slice(0, 10);
-  const maxDateStr = maxDeferDateString(equipment.nextDueDate, equipment.criticality.maxDeferDays);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -71,7 +63,6 @@ function DeferralModal({ equipment, onClose, onSuccess, onToast }: { equipment: 
             <input
               type="date"
               min={minDateStr}
-              max={maxDateStr}
               value={requestedDate}
               onChange={(e) => setRequestedDate(e.target.value)}
               required
