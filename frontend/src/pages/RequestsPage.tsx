@@ -19,6 +19,16 @@ function formatDate(iso: string) {
 const canReview = (roleCode?: string) =>
   roleCode === UserRoleCode.Supervisor || roleCode === UserRoleCode.DepartmentManager;
 
+function requiresDepartmentManager(req: DeferralRequest): boolean {
+  const { maxDeferDays } = req.equipment.criticality;
+  if (maxDeferDays === null) return false;
+  const msPerDay = 1000 * 60 * 60 * 24;
+  const daysDiff = Math.ceil(
+    (new Date(req.requestedDate).getTime() - new Date(req.originalDueDate).getTime()) / msPerDay,
+  );
+  return daysDiff > maxDeferDays;
+}
+
 function tomorrowString() {
   const d = new Date();
   d.setDate(d.getDate() + 1);
@@ -255,32 +265,47 @@ export function RequestsPage({ currentUser }: Props) {
                 <span><StatusBadge value={actionRequest.approvalStatus.code} /></span>
               </div>
             </div>
-            {actionError && <p className="form-error">{actionError}</p>}
-            <div className="form-actions">
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => setActionRequest(null)}
-              >
-                ยกเลิก
-              </button>
-              <button
-                type="button"
-                className="btn btn-reject"
-                onClick={() => handleReject(actionRequest)}
-                disabled={actionRequest.approvalStatus.code !== ApprovalStatusCode.Pending || actionSubmitting}
-              >
-                ไม่อนุมัติ
-              </button>
-              <button
-                type="button"
-                className="btn btn-approve"
-                onClick={() => handleApprove(actionRequest)}
-                disabled={actionRequest.approvalStatus.code !== ApprovalStatusCode.Pending || actionSubmitting}
-              >
-                อนุมัติ
-              </button>
-            </div>
+            {(() => {
+              const needsDM = requiresDepartmentManager(actionRequest);
+              const isSupervisor = currentUser?.role.code === UserRoleCode.Supervisor;
+              const approveBlocked = needsDM && isSupervisor;
+              return (
+                <>
+                  {approveBlocked && (
+                    <div className="policy-note policy-note-warn">
+                      คำขอนี้เกินเงื่อนไข Criticality {actionRequest.equipment.criticality.code} ({actionRequest.equipment.criticality.maxDeferDays} วัน) — ต้องได้รับการอนุมัติจาก<strong>ผู้จัดการฝ่าย</strong>เท่านั้น
+                    </div>
+                  )}
+                  {actionError && <p className="form-error">{actionError}</p>}
+                  <div className="form-actions">
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      onClick={() => setActionRequest(null)}
+                    >
+                      ยกเลิก
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-reject"
+                      onClick={() => handleReject(actionRequest)}
+                      disabled={actionRequest.approvalStatus.code !== ApprovalStatusCode.Pending || actionSubmitting}
+                    >
+                      ไม่อนุมัติ
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-approve"
+                      onClick={() => handleApprove(actionRequest)}
+                      disabled={actionRequest.approvalStatus.code !== ApprovalStatusCode.Pending || actionSubmitting || approveBlocked}
+                      title={approveBlocked ? 'ต้องได้รับการอนุมัติจากผู้จัดการฝ่าย' : undefined}
+                    >
+                      อนุมัติ
+                    </button>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
@@ -416,16 +441,26 @@ value={requestedDate}
                     >
                       🔍
                     </button>
-                    {canReview(currentUser?.role.code) && (
-                      <button
-                        className="icon-btn"
-                        title={req.approvalStatus.code === ApprovalStatusCode.Pending ? 'พิจารณาคำขอ' : 'คำขอนี้ดำเนินการแล้ว'}
-                        onClick={() => setActionRequest(req)}
-                        disabled={req.approvalStatus.code !== ApprovalStatusCode.Pending}
-                      >
-                        ⚙️
-                      </button>
-                    )}
+                    {canReview(currentUser?.role.code) && (() => {
+                      const isPending = req.approvalStatus.code === ApprovalStatusCode.Pending;
+                      const needsDM = requiresDepartmentManager(req);
+                      const isSupervisor = currentUser?.role.code === UserRoleCode.Supervisor;
+                      const blocked = needsDM && isSupervisor;
+                      return (
+                        <button
+                          className="icon-btn"
+                          title={
+                            !isPending ? 'คำขอนี้ดำเนินการแล้ว'
+                            : blocked ? 'ต้องได้รับการอนุมัติจากผู้จัดการฝ่ายเท่านั้น'
+                            : 'พิจารณาคำขอ'
+                          }
+                          onClick={() => setActionRequest(req)}
+                          disabled={!isPending || blocked}
+                        >
+                          ⚙️
+                        </button>
+                      );
+                    })()}
                   </div>
                 </td>
               </tr>

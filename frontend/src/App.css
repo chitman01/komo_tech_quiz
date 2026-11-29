@@ -352,8 +352,15 @@ tbody tr:hover {
   margin-bottom: 1rem;
 }
 
+.policy-note-warn {
+  background: #fff5f5;
+  border-color: #fc8181;
+  color: #742a2a;
+}
+
 @media (prefers-color-scheme: dark) {
   .policy-note { background: #2d2000; border-color: #d69e2e; color: #fbd38d; }
+  .policy-note-warn { background: #3b0a0a; border-color: #e53e3e; color: #feb2b2; }
 }
 
 .deferral-form {
