@@ -21,8 +21,7 @@ volumes:
   inspection-data:
 
 # DATABASE_URL:
-#   postgresql://appuser:devpassword@localhost:5432/inspection
+#   postgresql://appuser:devpassword@localhost:5433/inspection
 #
-# seed.sql จะถูกรันอัตโนมัติเฉพาะตอนสร้าง volume ครั้งแรกเท่านั้น
-# ถ้าแก้ seed.sql แล้วอยากให้มีผล ให้ล้าง volume ก่อน:
-#   docker compose down -v && docker compose up -d
+# Schema และข้อมูลตั้งต้นจัดการผ่าน Prisma:
+#   cd backend && npx prisma migrate deploy && npx prisma db seed
