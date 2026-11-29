@@ -57,6 +57,30 @@ function DeferralModal({ equipment, onClose, onSuccess, onToast }: { equipment: 
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <h2>ขอเลื่อนกำหนดตรวจสอบ</h2>
+
+        <div className="equipment-card">
+          <div className="equipment-card-row">
+            <span className="label">Tag No</span>
+            <code>{equipment.tagNo}</code>
+          </div>
+          <div className="equipment-card-row">
+            <span className="label">ชื่ออุปกรณ์</span>
+            <span>{equipment.name}</span>
+          </div>
+          <div className="equipment-card-row">
+            <span className="label">ตำแหน่ง</span>
+            <span>{equipment.location}</span>
+          </div>
+          <div className="equipment-card-row">
+            <span className="label">Criticality</span>
+            <CriticalityBadge value={equipment.criticality.code} />
+          </div>
+          <div className="equipment-card-row">
+            <span className="label">กำหนดเดิม</span>
+            <span>{new Date(equipment.nextDueDate).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+          </div>
+        </div>
+
         <form className="deferral-form" onSubmit={handleSubmit}>
           <div className="form-field">
             <label>วันที่ขอเลื่อน <span className="required-mark">*</span></label>
