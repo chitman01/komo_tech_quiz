@@ -16,3 +16,6 @@ node_modules
 
 # Apple Pages
 *.pages
+
+# Personal notes
+question/
